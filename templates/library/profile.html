@@ -1,0 +1,167 @@
+{% extends 'library/base.html' %}
+{% load static %}
+
+{% block title %}Менин профилим — AisBooks{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Левая колонка - информация профиля -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <div class="avatar-lg mx-auto">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                 style="width: 100px; height: 100px; font-size: 40px;">
+                                {{ user.username|first|upper }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4 class="card-title mb-1">{{ user.username }}</h4>
+                    <p class="text-muted mb-3">{{ user.email|default:"Электрондук почта кошулган жок" }}</p>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary">
+                            <i class="bi bi-pencil me-2"></i>Профилди өзгөртүү
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="bi bi-gear me-2"></i>Орнотуулар
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Статистика -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title">Статистика</h5>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="h4 text-primary">{{ favorites_count|default:"0" }}</div>
+                            <div class="text-muted small">Тандалма</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="h4 text-primary">{{ reviews_count|default:"0" }}</div>
+                            <div class="text-muted small">Сын-пикир</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Правая колонка - активность -->
+        <div class="col-lg-8">
+            <!-- Мои отзывы -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Менин сын-пикирлерим</h5>
+                        <a href="#all-reviews" class="btn btn-sm btn-outline-primary">
+                            Баарын көрүү
+                        </a>
+                    </div>
+                    
+                    {% if reviews %}
+                        {% for review in reviews|slice:":3" %}
+                        <div class="border-bottom pb-3 mb-3 {% if forloop.last %}border-0{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <a href="{% url 'book_detail' review.book.id %}" class="text-decoration-none">
+                                            {{ review.book.title }}
+                                        </a>
+                                    </h6>
+                                    <div class="rating-stars mb-2">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="bi bi-star-fill text-warning"></i>
+                                            {% else %}
+                                                <i class="bi bi-star text-warning"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <p class="text-muted mb-0">{{ review.review|truncatechars:200 }}</p>
+                                </div>
+                                <small class="text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="bi bi-chat-left-text display-6 text-muted mb-3"></i>
+                            <p class="text-muted">Сиздин сын-пикириңиз жок</p>
+                            <a href="{% url 'book_list' %}" class="btn btn-primary">
+                                Китептерди карап көрүү
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Избранные книги -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Тандалма китептер</h5>
+                        <a href="{% url 'favorites' %}" class="btn btn-sm btn-outline-primary">
+                            Баарын көрүү
+                        </a>
+                    </div>
+                    
+                    {% if favorites %}
+                    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                        {% for favorite in favorites|slice:":4" %}
+                        <div class="col">
+                            <a href="{% url 'book_detail' favorite.book.id %}" class="text-decoration-none">
+                                <img src="{{ favorite.book.cover_image|default:'https://via.placeholder.com/150x200' }}" 
+                                     class="img-fluid rounded" 
+                                     alt="{{ favorite.book.title }}"
+                                     style="height: 140px; width: 100%; object-fit: cover;">
+                                <div class="mt-1">
+                                    <div class="small fw-bold">{{ favorite.book.title|truncatechars:25 }}</div>
+                                </div>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-heart display-6 text-muted mb-3"></i>
+                        <p class="text-muted">Тандалма китептер жок</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-lg {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #2d6ae3, #1a56d3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 40px;
+        color: white;
+        margin: 0 auto;
+    }
+    
+    .rating-stars {
+        display: flex;
+        gap: 2px;
+        font-size: 16px;
+    }
+    
+    .card {
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+</style>
+{% endblock %}

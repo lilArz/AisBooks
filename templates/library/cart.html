@@ -1,0 +1,82 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Корзина — AisBooks{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="fw-bold mb-4">🛒 Менин корзинам</h1>
+
+    {% if cart.items.count > 0 %}
+        <div class="row">
+            <div class="col-lg-8">
+                {% for item in cart.items.all %}
+                <div class="card mb-3">
+                    <div class="row g-0">
+                        <div class="col-md-3">
+                            <img src="{{ item.book.cover_image|default:'https://via.placeholder.com/150x200' }}" 
+                                 class="img-fluid rounded-start" 
+                                 alt="{{ item.book.title }}"
+                                 style="height: 180px; object-fit: cover;">
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title">{{ item.book.title }}</h5>
+                                        <p class="text-muted">{{ item.book.author }}</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="h4 text-primary mb-2">
+                                            {{ item.book.price|default:"0" }} сом
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <button class="btn btn-sm btn-outline-secondary">-</button>
+                                            <span class="px-3">{{ item.quantity }}</span>
+                                            <button class="btn btn-sm btn-outline-secondary">+</button>
+                                            <button class="btn btn-sm btn-danger ms-3">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 20px;">
+                    <div class="card-body">
+                        <h5 class="card-title">Заказдын маалыматы</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Китептер:</span>
+                            <span>{{ cart.items.count }} шт.</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Жалпы сумма:</span>
+                            <span class="h4 text-primary">{{ cart.total_price|default:"0" }} сом</span>
+                        </div>
+                        <button class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-credit-card me-2"></i>Төлөөгө өтүү
+                        </button>
+                        <button class="btn btn-outline-primary w-100">
+                            Сатып алууну улантуу
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x display-1 text-muted mb-3"></i>
+            <h3 class="mb-3">Корзинаңыз бош</h3>
+            <p class="text-muted mb-4">Китептерди кошуу үчүн "Корзинага кошуу" баскычын басыңыз</p>
+            <a href="{% url 'book_list' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-book me-2"></i>Китептерге өтүү
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends 'library/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Баннер -->
+<section class="hero-banner mb-24">
+    <div class="position-relative z-2">
+        <h1 class="hero-title">AisBooks</h1>
+        <p class="hero-subtitle">Кыргыз тилиндеги китептер жана аудиокиттептер</p>
+        <div class="d-inline-block bg-white text-primary px-3 py-1 rounded-pill fw-bold mb-3">
+            <i class="bi bi-gift me-1"></i> 16 күн бекер
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary">
+                <i class="bi bi-play-circle me-2"></i>Окууга баштоо
+            </button>
+            <button class="btn btn-outline text-white" style="border-color: rgba(255,255,255,0.3);">
+                Көбүрөөк билүү
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Популярные книги -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Популярдуу китептер</h2>
+        <a href="{% url 'book_list' %}" class="see-all">Баарын көрүү</a>
+    </div>
+    <div class="books-grid">
+        {% for book in featured_books|slice:":12" %}
+        <div class="book-card">
+            <a href="{% url 'book_detail' book.pk %}" class="text-decoration-none">
+                <img src="{{ book.cover_image|default:'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=600&fit=crop' }}" 
+                     class="book-cover" 
+                     alt="{{ book.title }}"
+                     loading="lazy">
+                <div class="p-2">
+                    <div class="book-title">{{ book.title|truncatechars:40 }}</div>
+                    <div class="book-author">{{ book.author|truncatechars:30 }}</div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        {% for i in "123456" %}
+        <div class="book-card">
+            <div class="book-cover bg-light d-flex align-items-center justify-content-center">
+                <i class="bi bi-book fs-1 text-muted"></i>
+            </div>
+            <div class="p-2">
+                <div class="book-title text-muted">Китеп жок</div>
+                <div class="book-author text-muted">...</div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Бесплатные художественные книги -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title"> Художественная литература</h2>
+        <a href="#" class="see-all">Все книги</a>
+    </div>
+    <div class="px-16 mb-16">
+        <p class="text-muted mb-0">Мировые бестселлеры и классика</p>
+    </div>
+    <div class="books-grid">
+        {% for book in fantasy_books %}
+        <!-- ... -->
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Избранное (пример из скрина) -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Тандалма</h2>
+    </div>
+    <div class="px-16">
+        <div class="book-card">
+            <div class="row g-0">
+                <div class="col-4">
+                    <img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=300&h=450&fit=crop" 
+                         class="img-fluid rounded-start" 
+                         alt="Book"
+                         style="height: 200px; object-fit: cover;">
+                </div>
+                <div class="col-8">
+                    <div class="p-3">
+                        <div class="text-muted small mb-1">БЕСТСЕЛЛЕР</div>
+                        <h3 class="h5 fw-bold mb-2">THE SUBTLE ART OF NOT GIVING A F*CK</h3>
+                        <p class="text-muted small mb-2">A Counterintuitive Approach to Living a Good Life</p>
+                        <div class="fw-bold mb-3">MARK MANSON</div>
+                        <button class="btn btn-primary btn-sm">Окуу</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Любовные романы -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">💪 Самопомощь и психология</h2>
+        <a href="#" class="see-all">Все книги</a>
+    </div>
+    <div class="px-16 mb-16">
+        <p class="text-muted mb-0">Книги для личностного роста</p>
+    </div>
+    <div class="books-grid">
+        {% for book in selfhelp_books %}
+        <!-- ... -->
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Классика -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Классикалык адабият</h2>
+        <a href="#" class="see-all">Баарын көрүү</a>
+    </div>
+    <div class="books-grid">
+        {% for book in featured_books|slice:"24:30" %}
+        <div class="book-card">
+            <a href="{% url 'book_detail' book.pk %}" class="text-decoration-none">
+                <img src="{{ book.cover_image|default:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=600&fit=crop' }}" 
+                     class="book-cover" 
+                     alt="{{ book.title }}">
+                <div class="p-2">
+                    <div class="book-title">{{ book.title|truncatechars:35 }}</div>
+                    <div class="book-author">{{ book.author|truncatechars:25 }}</div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Отступ для нижней навигации -->
+<div style="height: 80px;"></div>
+{% endblock %}

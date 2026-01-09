@@ -1,0 +1,76 @@
+{% extends 'library/base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow">
+                <div class="card-body p-4">
+                    <h2 class="fw-bold text-center mb-4">Кируу</h2>
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        Колдонуучу аты же сырсөз туура эмес. Сураныч, кайра аракет кылыңыз.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">Колдонуучу аты</label>
+                            <input type="text" name="username" id="id_username" 
+                                   class="form-control form-control-lg" required>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="id_password" class="form-label">Сырсөз</label>
+                            <input type="password" name="password" id="id_password" 
+                                   class="form-control form-control-lg" required>
+                        </div>
+                        
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Кируу
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <a href="#" class="text-decoration-none small">
+                                Сырсөзүңүздү унуттуңузбу?
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <p class="text-muted mb-0">
+                            Эсебиңиз жокбу? 
+                            <a href="{% url 'register' %}" class="text-decoration-none fw-bold">
+                                Катталуу
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        border-radius: 8px;
+        padding: 0.75rem;
+    }
+    
+    .form-control:focus {
+        border-color: #2d6ae3;
+        box-shadow: 0 0 0 3px rgba(45, 106, 227, 0.1);
+    }
+    
+    .card {
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}

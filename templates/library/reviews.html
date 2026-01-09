@@ -1,0 +1,128 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Отзывдар — AisBooks{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="fw-bold mb-4">💬 Китептерге сын-пикирлер</h1>
+
+    <div class="row">
+        <div class="col-lg-8">
+            {% for review in reviews %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{{ review.user_avatar }}" 
+                             class="rounded-circle me-3" 
+                             width="50" 
+                             height="50"
+                             alt="{{ review.username }}">
+                        <div>
+                            <h6 class="mb-0">{{ review.username }}</h6>
+                            <div class="text-muted small">
+                                {{ review.created_at|date:"d.m.Y" }}
+                                {% if review.rating %}
+                                • {{ review.rating }} <i class="bi bi-star-fill text-warning"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5 class="card-title">
+                        <a href="{% url 'book_detail' review.book.id %}" class="text-decoration-none">
+                            {{ review.book_title }}
+                        </a>
+                    </h5>
+                    
+                    <p class="card-text">{{ review.review }}</p>
+                    
+                    <div class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-hand-thumbs-up"></i> Жактыруу
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary ms-2">
+                            Жооп берүү
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="bi bi-chat-left-text display-1 text-muted mb-3"></i>
+                <h3 class="mb-3">Сын-пикирлер жок</h3>
+                <p class="text-muted">Биринчи сын-пикирди сиз калтырыңыз!</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Сын-пикир калтыруу</h5>
+                    <form id="review-form">
+                        <div class="mb-3">
+                            <label class="form-label">Китеп</label>
+                            <select class="form-select" required>
+                                <option selected disabled>Китепти тандаңыз</option>
+                                {% for book in books %}
+                                <option value="{{ book.id }}">{{ book.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Рейтинг</label>
+                            <div class="rating-stars">
+                                {% for i in "12345" %}
+                                <i class="bi bi-star fs-3 text-warning" 
+                                   data-rating="{{ forloop.counter }}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Сын-пикир</label>
+                            <textarea class="form-control" rows="4" 
+                                      placeholder="Китеп жөнүндө өз оюңузду жазыңыз..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-send me-2"></i>Жөнөтүү
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-stars i {
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .rating-stars i:hover {
+        transform: scale(1.2);
+    }
+</style>
+
+<script>
+    // Рейтинг звездами
+    document.querySelectorAll('.rating-stars i').forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = this.dataset.rating;
+            const stars = this.parentElement.children;
+            
+            // Подсвечиваем выбранные звезды
+            Array.from(stars).forEach((s, index) => {
+                if (index < rating) {
+                    s.className = 'bi bi-star-fill fs-3 text-warning';
+                } else {
+                    s.className = 'bi bi-star fs-3 text-warning';
+                }
+            });
+            
+            // Сохраняем рейтинг в скрытом поле
+            document.getElementById('rating-value').value = rating;
+        });
+    });
+</script>
+{% endblock %}

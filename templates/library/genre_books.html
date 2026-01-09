@@ -1,0 +1,96 @@
+{% extends 'library/base.html' %}
+
+{% block title %}{{ genre.name }} — AisBooks{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Башкы</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Китептер</a></li>
+            <li class="breadcrumb-item active">{{ genre.name }}</li>
+        </ol>
+    </nav>
+    
+    <h1 class="fw-bold mb-4">{{ genre.name }}</h1>
+    
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Жанрлар</h5>
+                    <div class="list-group list-group-flush">
+                        {% for g in popular_genres %}
+                        <a href="{% url 'genre_books' g.slug %}" 
+                           class="list-group-item list-group-item-action {% if g.id == genre.id %}active{% endif %}">
+                            {{ g.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            {% if page_obj %}
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for book in page_obj %}
+                <div class="col">
+                    <div class="book-card">
+                        <a href="{% url 'book_detail' book.pk %}" class="text-decoration-none">
+                            <img src="{{ book.cover_image|default:'https://via.placeholder.com/200x300' }}" 
+                                 class="book-cover img-fluid rounded" 
+                                 alt="{{ book.title }}">
+                            <div class="mt-2">
+                                <div class="book-title">{{ book.title|truncatechars:40 }}</div>
+                                <div class="book-author">{{ book.author|truncatechars:30 }}</div>
+                                <div class="text-primary fw-bold mt-1">${{ book.price }}</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Пагинация -->
+            {% if is_paginated %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Мурдагы</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Кийинки</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-book display-1 text-muted mb-3"></i>
+                <h3 class="mb-3">Китептер табылган жок</h3>
+                <p class="text-muted">Бул жанрдагы китептер дагы кошулуучу</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

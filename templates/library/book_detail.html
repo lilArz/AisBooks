@@ -1,0 +1,374 @@
+{% extends 'library/base.html' %}
+{% load static %}
+
+{% block title %}{{ book.title }} — AisBooks{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Хлебные крошки -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Башкы</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Китептер</a></li>
+            <li class="breadcrumb-item active">{{ book.title|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Левая колонка - обложка -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <img src="{{ book.cover_image|default:'https://via.placeholder.com/400x600' }}" 
+                     class="card-img-top" 
+                     alt="{{ book.title }}"
+                     style="border-radius: 12px;">
+                
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" id="add-to-cart-btn">
+                            <i class="bi bi-cart-plus me-2"></i>Корзинага кошуу - ${{ book.price }}
+                        </button>
+                        
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary flex-grow-1" id="favorite-btn" 
+                                    data-book-id="{{ book.id }}">
+                                <i class="bi {% if is_favorite %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+                                {% if is_favorite %}Тандалмадан алуу{% else %}Тандалмага кошуу{% endif %}
+                            </button>
+                            
+                            <button class="btn btn-outline-secondary" id="share-btn">
+                                <i class="bi bi-share"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Правая колонка - информация -->
+        <div class="col-lg-8">
+            <div class="card border-0">
+                <div class="card-body">
+                    <h1 class="h2 fw-bold mb-2">{{ book.title }}</h1>
+                    <h2 class="h5 text-muted mb-4">{{ book.author }}</h2>
+                    
+                    <!-- Рейтинг и жанры -->
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="rating-display me-3">
+                            <div class="rating-stars">
+                                {% with avg_rating=book.user_relations.all|dictsort:"rating"|last %}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= avg_rating.rating|default:0 %}
+                                        <i class="bi bi-star-fill text-warning fs-4"></i>
+                                    {% else %}
+                                        <i class="bi bi-star text-warning fs-4"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                {% endwith %}
+                            </div>
+                            <div class="text-muted small mt-1">
+                                {{ book.user_relations.count }} баалоо
+                            </div>
+                        </div>
+                        
+                        <div class="vr mx-3"></div>
+                        
+                        <div>
+                            <span class="badge bg-primary me-2">${{ book.price }}</span>
+                            {% for genre in book.genres.all|slice:":3" %}
+                            <a href="{% url 'genre_books' genre.slug %}" class="badge bg-light text-dark me-1">
+                                {{ genre.name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Описание -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">Баяндоо</h5>
+                        <p style="line-height: 1.6;">{{ book.description|default:"Баяндоо жок" }}</p>
+                    </div>
+                    
+                    <!-- Детали -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <span class="text-muted">Чыккан жылы:</span>
+                                <span class="fw-bold ms-2">{{ book.published_date|default:"Белгисиз" }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <span class="text-muted">Беттер:</span>
+                                <span class="fw-bold ms-2">{{ book.page_count|default:"Белгисиз" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <span class="text-muted">Тили:</span>
+                                <span class="fw-bold ms-2">{{ book.language|upper }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <span class="text-muted">ISBN:</span>
+                                <span class="fw-bold ms-2">{{ book.external_api_id|default:"Белгисиз" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Форма для отзыва -->
+                    {% if user.is_authenticated %}
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Сын-пикир калтыруу</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Рейтинг</label>
+                                <div class="rating-input">
+                                    {% for i in "12345" %}
+                                    <i class="bi bi-star fs-3 rating-star" 
+                                       data-value="{{ forloop.counter }}"></i>
+                                    {% endfor %}
+                                    <input type="hidden" id="rating-value" value="{{ user_rating|default:'0' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Сын-пикир</label>
+                                <textarea class="form-control" id="review-text" rows="3" 
+                                          placeholder="Китеп жөнүндө оюңузду жазыңыз...">
+                                    {{ user_review|default:"" }}
+                                </textarea>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-outline-secondary" id="clear-review">
+                                    Тазалоо
+                                </button>
+                                <button class="btn btn-primary" id="submit-review" 
+                                        data-book-id="{{ book.id }}">
+                                    <i class="bi bi-send me-2"></i>Жөнөтүү
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Сын-пикир калтыруу үчүн <a href="{% url 'login' %}" class="alert-link">кириңиз</a> же 
+                        <a href="{% url 'register' %}" class="alert-link">катталыңыз</a>.
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Отзывы других пользователей -->
+                    <div>
+                        <h5 class="fw-bold mb-3">Колдонуучулардын сын-пикирлери</h5>
+                        
+                        {% if reviews %}
+                            {% for review in reviews %}
+                            <div class="border-bottom pb-3 mb-3 {% if forloop.last %}border-0 pb-0{% endif %}">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <div>
+                                        <strong>{{ review.user_profile.user.username }}</strong>
+                                        <div class="rating-stars small">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= review.rating|default:0 %}
+                                                    <i class="bi bi-star-fill text-warning"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star text-warning"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                                </div>
+                                <p class="mb-0">{{ review.review }}</p>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-chat-left-text display-6 text-muted mb-3"></i>
+                                <p class="text-muted">Биринчи сын-пикирди сиз калтырыңыз!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-input {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 15px;
+    }
+    
+    .rating-star {
+        cursor: pointer;
+        color: #ddd;
+        transition: all 0.2s;
+    }
+    
+    .rating-star:hover,
+    .rating-star.active {
+        color: #ffc107;
+        transform: scale(1.2);
+    }
+    
+    .rating-display .rating-stars {
+        display: flex;
+        gap: 2px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Рейтинг звездами
+        const stars = document.querySelectorAll('.rating-star');
+        const ratingInput = document.getElementById('rating-value');
+        
+        // Восстанавливаем сохраненный рейтинг
+        const savedRating = parseInt(ratingInput.value) || 0;
+        if (savedRating > 0) {
+            stars.forEach((star, index) => {
+                if (index < savedRating) {
+                    star.classList.add('active');
+                    star.className = 'bi bi-star-fill fs-3 rating-star active';
+                }
+            });
+        }
+        
+        // Клик по звездам
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-value'));
+                ratingInput.value = rating;
+                
+                stars.forEach((s, index) => {
+                    if (index < rating) {
+                        s.classList.add('active');
+                        s.className = 'bi bi-star-fill fs-3 rating-star active';
+                    } else {
+                        s.classList.remove('active');
+                        s.className = 'bi bi-star fs-3 rating-star';
+                    }
+                });
+            });
+            
+            // Эффект при наведении
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.getAttribute('data-value'));
+                stars.forEach((s, index) => {
+                    if (index < rating) {
+                        s.style.color = '#ffc107';
+                    }
+                });
+            });
+            
+            star.addEventListener('mouseleave', function() {
+                stars.forEach(s => {
+                    if (!s.classList.contains('active')) {
+                        s.style.color = '#ddd';
+                    }
+                });
+            });
+        });
+        
+        // Отправка отзыва
+        const submitBtn = document.getElementById('submit-review');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                const rating = ratingInput.value;
+                const reviewText = document.getElementById('review-text').value;
+                
+                if (!rating || rating === '0') {
+                    alert('Сураныч, рейтинг бериңиз!');
+                    return;
+                }
+                
+                // Отправляем на API
+                fetch(`/api/books/${bookId}/review/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        rating: rating,
+                        review: reviewText
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert('Сын-пикир ийгиликтүү калтырылды!');
+                    location.reload(); // Перезагружаем страницу
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Ката!');
+                });
+            });
+        }
+        
+        // Очистка формы
+        const clearBtn = document.getElementById('clear-review');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function() {
+                ratingInput.value = '0';
+                document.getElementById('review-text').value = '';
+                stars.forEach(star => {
+                    star.classList.remove('active');
+                    star.className = 'bi bi-star fs-3 rating-star';
+                    star.style.color = '#ddd';
+                });
+            });
+        }
+        
+        // Избранное
+        const favoriteBtn = document.getElementById('favorite-btn');
+        if (favoriteBtn) {
+            favoriteBtn.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                const icon = this.querySelector('i');
+                const isCurrentlyFavorite = icon.classList.contains('bi-heart-fill');
+                
+                fetch(`/api/books/${bookId}/favorite/`, {
+                    method: isCurrentlyFavorite ? 'DELETE' : 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status) {
+                        if (isCurrentlyFavorite) {
+                            icon.className = 'bi bi-heart';
+                            this.innerHTML = '<i class="bi bi-heart"></i> Тандалмага кошуу';
+                        } else {
+                            icon.className = 'bi bi-heart-fill text-danger';
+                            this.innerHTML = '<i class="bi bi-heart-fill text-danger"></i> Тандалмадан алуу';
+                        }
+                    }
+                });
+            });
+        }
+        
+        // Вспомогательная функция для CSRF токена
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    });
+</script>
+{% endblock %}
